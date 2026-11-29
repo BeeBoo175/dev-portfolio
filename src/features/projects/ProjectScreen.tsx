@@ -3,7 +3,11 @@ import { PROJECTS, getProjectPath, type Project } from "./data";
 import { ReadingScreen } from "../../components/reading/ReadingScreen";
 import { ForwardIcon } from "../../components/ui/Icons";
 import { ProjectStatusDetails } from "../status";
+import { ProjectHighlights } from "./components/ProjectHighlights";
+import { ProjectLinks } from "./components/ProjectLinks";
+import { ProjectSectionView } from "./components/ProjectSectionView";
 import { ProjectIcon } from "./ProjectIcon";
+import { projectLinks } from "./utils/siteLinks";
 import "./ProjectScreen.css";
 
 export function ProjectScreen({ project }: { project: Project }) {
@@ -18,7 +22,11 @@ export function ProjectScreen({ project }: { project: Project }) {
         >
             <p className="reading-screen__summary">{project.summary}</p>
 
+            {project.highlights && <ProjectHighlights highlights={project.highlights} />}
+
             {project.statusUrl && <ProjectStatusDetails url={project.statusUrl} demoUrl={project.demoUrl} />}
+
+            <ProjectLinks links={projectLinks(project)} />
 
             <section className="project-screen__built" aria-labelledby="project-built-with">
                 <h2 id="project-built-with">Built with</h2>
@@ -39,12 +47,7 @@ export function ProjectScreen({ project }: { project: Project }) {
             </section>
 
             {project.sections.map((section) => (
-                <section key={section.heading} className="reading-screen__section">
-                    <h2>{section.heading}</h2>
-                    {section.paragraphs.map((paragraph) => (
-                        <p key={paragraph}>{paragraph}</p>
-                    ))}
-                </section>
+                <ProjectSectionView key={section.heading} project={project} section={section} />
             ))}
 
             <p className="reading-screen__note">{project.note}</p>

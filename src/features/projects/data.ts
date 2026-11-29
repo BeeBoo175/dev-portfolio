@@ -1,6 +1,22 @@
+/** A page on the project's own site, as a path from its address. */
+export interface ProjectLink {
+    label: string;
+    path: string;
+}
+
+/** A figure a reader should leave with, and what it measures. */
+export interface ProjectHighlight {
+    value: string;
+    label: string;
+}
+
 export interface ProjectSection {
     heading: string;
     paragraphs: string[];
+    /** Short items, for what was done or decided. */
+    points?: string[];
+    /** Where the full detail lives on the project's own site. */
+    more?: ProjectLink[];
 }
 
 export interface Project {
@@ -10,6 +26,12 @@ export interface Project {
     headline: string;
     summary: string;
     builtWith: { group: string; tools: string[] }[];
+    /** The few figures that sum up the result, shown before the write-up. */
+    highlights?: ProjectHighlight[];
+    /** The project's own site, when it is deployed; its links stay hidden until then. */
+    siteUrl?: string;
+    /** Ways into that site, shown under the summary. */
+    links?: ProjectLink[];
     sections: ProjectSection[];
     /** Scope or ownership caveat shown at the end of the page. */
     note: string;
@@ -17,6 +39,8 @@ export interface Project {
     statusUrl?: string;
     /** The live demo itself. */
     demoUrl?: string;
+    /** The source repository, once it is public. */
+    repoUrl?: string;
 }
 
 /** Outline for a project that is still being built: one placeholder line under each heading. */
@@ -61,6 +85,7 @@ export const PROJECTS: Project[] = [
         note: "Still in development. It runs on demo data and is not a real dealership.",
         statusUrl: "https://apexauto-two.vercel.app/api/readiness",
         demoUrl: "https://apexauto-two.vercel.app",
+        repoUrl: "https://github.com/BeeBoo175/apexauto",
     },
     {
         slug: "suika-bot",

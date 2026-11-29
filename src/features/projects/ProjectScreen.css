@@ -1,3 +1,109 @@
+.project-screen__highlights {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s3);
+    margin: var(--s5) 0 0;
+}
+
+.project-screen__highlight {
+    padding: var(--s3) var(--s4);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r-in);
+}
+
+.project-screen__highlight dt {
+    font: 600 26px/1.15 var(--font-sans);
+    color: var(--text-primary);
+}
+
+.project-screen__highlight dd {
+    margin: var(--s1) 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.project-screen__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    margin-top: var(--s4);
+}
+
+.project-screen__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    min-height: var(--control-h);
+    padding: 0 var(--s4);
+    color: var(--text-primary);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    font: 500 13px/1.2 var(--font-sans);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        border-color var(--transition-fast),
+        filter var(--transition-fast);
+}
+
+.project-screen__links a:hover {
+    border-color: var(--accent);
+}
+
+/* the first link is the way in, drawn like the live demo button on the other project */
+.project-screen__links a[data-primary] {
+    font-weight: 600;
+    color: #10131c;
+    background: var(--accent-bright);
+    border-color: var(--accent-bright);
+}
+
+.project-screen__links a[data-primary]:hover {
+    filter: brightness(1.08);
+}
+
+.project-screen__links a:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+}
+
+.project-screen__links a[data-primary] svg {
+    color: inherit;
+}
+
+.project-screen__links svg,
+.project-screen__more svg {
+    color: var(--accent);
+}
+
+.project-screen__points {
+    margin: var(--s3) 0 0;
+    padding-left: var(--s4);
+}
+
+.project-screen__points li + li {
+    margin-top: var(--s2);
+}
+
+.project-screen__more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s1);
+    margin: var(--s3) var(--s4) 0 0;
+    font-size: 14px;
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--accent-border);
+    text-underline-offset: 3px;
+}
+
+.project-screen__more:hover {
+    text-decoration-color: var(--accent);
+}
+
 .project-screen__built {
     margin-top: var(--s5);
 }
@@ -90,4 +196,10 @@
 
 .project-screen__next .project-icon {
     --project-icon-size: 28px;
+}
+
+@media (max-width: 560px) {
+    .project-screen__highlights {
+        grid-template-columns: 1fr;
+    }
 }
