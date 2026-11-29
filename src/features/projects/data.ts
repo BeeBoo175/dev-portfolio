@@ -1,3 +1,5 @@
+import { readSiteUrl } from "./utils/siteLinks";
+
 /** A page on the project's own site, as a path from its address. */
 export interface ProjectLink {
     label: string;
@@ -42,10 +44,6 @@ export interface Project {
     /** The source repository, once it is public. */
     repoUrl?: string;
 }
-
-/** Outline for a project that is still being built: one placeholder line under each heading. */
-const unfinishedSections = (headings: string[]): ProjectSection[] =>
-    headings.map((heading) => ({ heading, paragraphs: ["Placeholder while this part is in progress."] }));
 
 /** Facts come from each project's own manifests, documents and training code. */
 export const PROJECTS: Project[] = [
@@ -92,21 +90,48 @@ export const PROJECTS: Project[] = [
         name: "Suika Bot",
         headline: "Model training in PyTorch",
         summary:
-            "I trained a model to play suika.world, a fruit merging game. Training it is the main part of the project.",
+            "A bot that plays suika.world, a fruit merging game. I wrote the physics simulator, trained the model in PyTorch and made it run in the browser as a bookmark.",
+        highlights: [
+            { value: "60%", label: "of held-out games pass 5,500 points" },
+            { value: "21", label: "training runs, compared on the same games" },
+            { value: "1.9×", label: "more games an hour from the Rust engine than from Node workers" },
+        ],
+        siteUrl: readSiteUrl(import.meta.env.VITE_SUIKA_SITE_URL),
+        links: [
+            { label: "Try the bot", path: "/" },
+            { label: "Stats and design decisions", path: "/stats.html" },
+        ],
         builtWith: [
             { group: "Training", tools: ["Python", "PyTorch", "NumPy", "ONNX"] },
             { group: "Simulation", tools: ["Rapier physics", "Rust", "PyO3", "Rayon", "Node.js"] },
             { group: "In the browser", tools: ["TypeScript", "ONNX Runtime Web", "Vite showcase site"] },
             { group: "Testing", tools: ["pytest", "Ruff", "Vitest"] },
         ],
-        sections: unfinishedSections([
-            "What it has to learn",
-            "Training pipeline",
-            "The network",
-            "Making it fast enough",
-            "Deciding what works",
-            "Results",
-        ]),
+        sections: [
+            {
+                heading: "What I built",
+                paragraphs: [
+                    "I rebuilt the game's physics so training, testing and the browser all run the same game. The model reads the board and picks one of 32 columns to drop each fruit in.",
+                ],
+            },
+            {
+                heading: "How it works",
+                paragraphs: [
+                    "It copies 200 expert games first, then plays itself, with a search two drops ahead that the network learns from. Training runs on a Rust version of the engine because it needs millions of games, and it plays 1.9 times as many drops an hour as Node workers did on my desktop. The finished model is a 22 MB file that runs in the page.",
+                ],
+                more: [
+                    { label: "The pipeline", path: "/stats.html#built" },
+                    { label: "Why Rust", path: "/stats.html#rust" },
+                ],
+            },
+            {
+                heading: "Results",
+                paragraphs: [
+                    "60% of games pass 5,500 points on games that were kept out of choosing the model. The best single game scored 26,790. The baseline recipe gets 47% on the comparison games. I tested seven recipes, three runs each, on identical fruit sequences. The scores come from the simulator, and I have not measured the live game.",
+                ],
+                more: [{ label: "Charts and numbers", path: "/stats.html#recipes" }],
+            },
+        ],
         note: "Still in progress. An unofficial fan project, not affiliated with or endorsed by Suika World. The watermelon artwork belongs to Suika World.",
     },
 ];
