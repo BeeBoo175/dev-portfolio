@@ -23,9 +23,28 @@ export function readSiteUrl(value: string | undefined): string | undefined {
     return trimmed ? trimmed : undefined;
 }
 
+/** A project with a separate site repository names each one; otherwise there is a single source link. */
+function sourceLinks({ repoUrl, siteRepoUrl }: Pick<Project, "repoUrl" | "siteRepoUrl">): ResolvedLink[] {
+    if (!repoUrl) {
+        return [];
+    }
+    if (!siteRepoUrl) {
+        return [{ label: "Source on GitHub", href: repoUrl }];
+    }
+    return [
+        { label: "Model on GitHub", href: repoUrl },
+        { label: "Site on GitHub", href: siteRepoUrl },
+    ];
+}
+
 /** Everything the page can link to now: the project's site, with its first link as the main one, then its source. */
-export function projectLinks(project: Pick<Project, "siteUrl" | "links" | "repoUrl">): ResolvedLink[] {
-    const site = reachableLinks(project, project.links).map((link, index) => ({ ...link, primary: index === 0 }));
-    const source = project.repoUrl ? [{ label: "Source on GitHub", href: project.repoUrl }] : [];
-    return [...site, ...source];
+export function projectLinks(
+    project: Pick<Project, "siteUrl" | "links" | "repoUrl" | "siteRepoUrl" | "demoUrl">,
+): ResolvedLink[] {
+    const site = reachableLinks(project, project.links).map((link, index) => ({
+        ...link,
+        // the live demo button is already the main way in when there is one
+        primary: index === 0 && !project.demoUrl,
+    }));
+    return [...site, ...sourceLinks(project)];
 }

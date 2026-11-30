@@ -1,4 +1,7 @@
+import type { StatusKind } from "../status/types";
 import { readSiteUrl } from "./utils/siteLinks";
+
+const SUIKA_SITE_URL = readSiteUrl(import.meta.env.VITE_SUIKA_SITE_URL) ?? "https://suika-bot-site.vercel.app";
 
 /** A page on the project's own site, as a path from its address. */
 export interface ProjectLink {
@@ -39,10 +42,14 @@ export interface Project {
     note: string;
     /** Where the live demo reports which of its parts are ready, waking or down. */
     statusUrl?: string;
+    /** How statusUrl is read; a readiness report unless the demo is a static site. */
+    statusKind?: StatusKind;
     /** The live demo itself. */
     demoUrl?: string;
     /** The source repository, once it is public. */
     repoUrl?: string;
+    /** The repository of the project's own site, when it is kept apart from the main source. */
+    siteRepoUrl?: string;
 }
 
 /** Facts come from each project's own manifests, documents and training code. */
@@ -96,9 +103,13 @@ export const PROJECTS: Project[] = [
             { value: "21", label: "training runs, compared on the same games" },
             { value: "1.9×", label: "more games an hour from the Rust engine than from Node workers" },
         ],
-        siteUrl: readSiteUrl(import.meta.env.VITE_SUIKA_SITE_URL),
+        siteUrl: SUIKA_SITE_URL,
+        statusUrl: `${SUIKA_SITE_URL}/`,
+        statusKind: "static",
+        demoUrl: SUIKA_SITE_URL,
+        repoUrl: "https://github.com/BeeBoo175/suika-bot",
+        siteRepoUrl: "https://github.com/BeeBoo175/suika-bot-site",
         links: [
-            { label: "Try the bot", path: "/" },
             { label: "Stats and design decisions", path: "/stats.html" },
         ],
         builtWith: [

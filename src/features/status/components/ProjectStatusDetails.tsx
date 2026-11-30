@@ -1,17 +1,17 @@
 import { useId, useState } from "react";
 import { ExpandIcon, ExternalIcon, RefreshIcon } from "../../../components/ui/Icons";
 import { useProjectStatus } from "../hooks/useProjectStatus";
-import type { PartState } from "../types";
+import type { PartState, StatusKind } from "../types";
 import {
     ALL_EXPLANATIONS,
     ALL_HEADLINES,
     HEADLINES,
-    PART_HOSTS,
     PART_LABELS,
-    SHOWN_PARTS,
     explainStatus,
     isBusy,
+    partHost,
     partLabel,
+    shownParts,
 } from "../utils/statusModel";
 import { StableText } from "./StableText";
 import { StatusMark } from "./StatusMark";
@@ -25,14 +25,15 @@ const markState = (state: PartState) => (state === "unknown" ? "waking" : state)
 export interface ProjectStatusDetailsProps {
     url: string;
     demoUrl?: string;
+    kind?: StatusKind;
 }
 
 /**
  * One line saying how the demo is doing, with the way into it beside it in every state, and the parts on
  * request. Nothing changes size as the state changes: text holds room for its longest form.
  */
-export function ProjectStatusDetails({ url, demoUrl }: ProjectStatusDetailsProps) {
-    const snapshot = useProjectStatus(url);
+export function ProjectStatusDetails({ url, demoUrl, kind = "readiness" }: ProjectStatusDetailsProps) {
+    const snapshot = useProjectStatus(url, kind);
     const { state, report, exhausted, recheck } = snapshot;
     const [open, setOpen] = useState(false);
     const detailsId = useId();
@@ -71,7 +72,7 @@ export function ProjectStatusDetails({ url, demoUrl }: ProjectStatusDetailsProps
                 <div className="status-details__clip">
                     <div className="status-details__box">
                         <ul className="status-details__parts">
-                            {SHOWN_PARTS.map((part) => {
+                            {shownParts(kind).map((part) => {
                                 const value = report?.parts[part];
                                 const label = value ? partLabel(value, exhausted) : busy ? "Checking" : "No answer";
                                 const waiting = busy && value !== "ready" && value !== "down";
@@ -79,7 +80,7 @@ export function ProjectStatusDetails({ url, demoUrl }: ProjectStatusDetailsProps
                                     <li key={part} className="status-details__part">
                                         <span className="status-details__name">
                                             {PART_LABELS[part]}
-                                            <small>{PART_HOSTS[part]}</small>
+                                            <small>{partHost(part, kind)}</small>
                                         </span>
                                         <span
                                             className={`status-badge status-badge--${value ? markState(value) : "checking"}`}
@@ -95,7 +96,7 @@ export function ProjectStatusDetails({ url, demoUrl }: ProjectStatusDetailsProps
                         </ul>
 
                         <p className="status-details__note">
-                            <StableText text={explainStatus(snapshot)} variants={ALL_EXPLANATIONS} />
+                            <StableText text={explainStatus(snapshot, kind)} variants={ALL_EXPLANATIONS[kind]} />
                         </p>
 
                         <div className="status-details__footer">

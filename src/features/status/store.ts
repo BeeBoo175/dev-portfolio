@@ -1,5 +1,6 @@
-import type { ReadinessReport, StatusSnapshot } from "./types";
+import type { ReadinessReport, StatusKind, StatusSnapshot } from "./types";
 import { parseReport } from "./utils/parseReport";
+import { staticReport } from "./utils/staticReport";
 import {
     ASK_TIMEOUT_MS,
     BUDGET_MS,
@@ -10,6 +11,7 @@ import {
 } from "./utils/statusModel";
 
 interface Run {
+    kind: StatusKind;
     snapshot: StatusSnapshot;
     listeners: Set<() => void>;
     report: ReadinessReport | null;
@@ -27,10 +29,11 @@ const INITIAL: StatusSnapshot = { state: "checking", report: null, exhausted: fa
 const runs = new Map<string, Run>();
 let watchingVisibility = false;
 
-function runFor(url: string): Run {
+function runFor(url: string, kind: StatusKind = "readiness"): Run {
     let run = runs.get(url);
     if (!run) {
         run = {
+            kind,
             snapshot: INITIAL,
             listeners: new Set(),
             report: null,
@@ -78,15 +81,19 @@ async function ask(url: string, run: Run) {
 
     try {
         const response = await fetch(url, {
-            headers: { Accept: "application/json" },
+            headers: { Accept: run.kind === "static" ? "text/html" : "application/json" },
             cache: "no-store",
             signal: AbortSignal.any([controller.signal, AbortSignal.timeout(ASK_TIMEOUT_MS)]),
         });
-        const body: unknown = await response.json().catch(() => null);
-        if (response.status === 429) {
-            waitMs = retryAfterMs(response, body);
+        if (run.kind === "static") {
+            report = staticReport(response.ok, new Date());
         } else {
-            report = parseReport(body);
+            const body: unknown = await response.json().catch(() => null);
+            if (response.status === 429) {
+                waitMs = retryAfterMs(response, body);
+            } else {
+                report = parseReport(body);
+            }
         }
     } catch {
         // an unreachable address or a timeout leaves the report as it was
@@ -117,7 +124,8 @@ async function ask(url: string, run: Run) {
         publish(run, next);
         return;
     }
-    if (elapsed >= BUDGET_MS) {
+    // a static site has nothing to wake, so its first answer, or the lack of one, is final
+    if (run.kind === "static" || elapsed >= BUDGET_MS) {
         run.active = false;
         publish(run, deriveSnapshot(run.report, elapsed, true));
         return;
@@ -154,8 +162,8 @@ function watchVisibility() {
 }
 
 export const statusStore = {
-    subscribe(url: string, listener: () => void) {
-        const run = runFor(url);
+    subscribe(url: string, listener: () => void, kind?: StatusKind) {
+        const run = runFor(url, kind);
         run.listeners.add(listener);
         return () => {
             run.listeners.delete(listener);
@@ -163,10 +171,10 @@ export const statusStore = {
             if (run.listeners.size === 0) halt(run);
         };
     },
-    getSnapshot: (url: string) => runFor(url).snapshot,
-    start(url: string) {
+    getSnapshot: (url: string, kind?: StatusKind) => runFor(url, kind).snapshot,
+    start(url: string, kind?: StatusKind) {
         watchVisibility();
-        begin(url, runFor(url));
+        begin(url, runFor(url, kind));
     },
     /** A new run now, whatever the last result was. */
     recheck(url: string) {

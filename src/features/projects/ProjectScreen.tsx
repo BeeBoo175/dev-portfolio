@@ -24,7 +24,9 @@ export function ProjectScreen({ project }: { project: Project }) {
 
             {project.highlights && <ProjectHighlights highlights={project.highlights} />}
 
-            {project.statusUrl && <ProjectStatusDetails url={project.statusUrl} demoUrl={project.demoUrl} />}
+            {project.statusUrl && (
+                <ProjectStatusDetails url={project.statusUrl} demoUrl={project.demoUrl} kind={project.statusKind} />
+            )}
 
             <ProjectLinks links={projectLinks(project)} />
 

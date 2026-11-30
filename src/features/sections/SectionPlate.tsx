@@ -105,7 +105,7 @@ export function SectionPlate({ numeral, content, isLead = false }: SectionPlateP
                                 {item.statusUrl ? (
                                     <div className="sections-overlay__title-line">
                                         <strong>{item.label}</strong>
-                                        <StatusBadge url={item.statusUrl} />
+                                        <StatusBadge url={item.statusUrl} kind={item.statusKind} />
                                     </div>
                                 ) : (
                                     <strong>{item.label}</strong>

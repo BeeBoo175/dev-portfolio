@@ -1,4 +1,4 @@
-import type { PartState, ReadinessReport, StatusSnapshot, StatusState } from "../types";
+import type { PartState, ReadinessReport, StatusKind, StatusSnapshot, StatusState } from "../types";
 
 /** Waits between asks while a part is still waking, then every STEADY_DELAY_MS. */
 export const RETRY_DELAYS_MS = [3_000, 5_000, 8_000, 10_000] as const;
@@ -53,6 +53,16 @@ export const PART_HOSTS: Record<ShownPart, string> = {
     database: "PostgreSQL on Neon",
 };
 
+const STATIC_PARTS = ["site"] as const;
+
+export function shownParts(kind: StatusKind): readonly ShownPart[] {
+    return kind === "static" ? STATIC_PARTS : SHOWN_PARTS;
+}
+
+export function partHost(part: ShownPart, kind: StatusKind) {
+    return kind === "static" ? "Static Vite site on Vercel" : PART_HOSTS[part];
+}
+
 /** The words for one part. A part that is slow is still starting, never down. */
 export function partLabel(state: PartState, exhausted: boolean) {
     if (state === "ready") return "Ready";
@@ -92,7 +102,8 @@ export const HEADLINES: Record<StatusState, string> = {
 };
 
 /** One sentence that makes clear the demo is deployed and what the visitor can do. */
-export function explainStatus({ state, report }: StatusSnapshot): string {
+export function explainStatus({ state, report }: StatusSnapshot, kind: StatusKind = "readiness"): string {
+    if (kind === "static") return explainStaticStatus(state);
     if (state === "ready") return "Deployed on Vercel, Render and Neon.";
     if (state === "slow") {
         return "The demo is deployed, but free hosting is slow to wake. You can still open it, or check again.";
@@ -106,6 +117,13 @@ export function explainStatus({ state, report }: StatusSnapshot): string {
     return "Free hosting sleeps when idle. Your visit is waking it now.";
 }
 
+function explainStaticStatus(state: StatusState) {
+    if (state === "ready") return "Deployed on Vercel.";
+    if (state === "down") return "The site is deployed, but it isn’t responding right now.";
+    if (state === "unreachable") return "The status check didn’t answer. You can still open the demo.";
+    return "Checking that the site answers.";
+}
+
 /** True while an answer is still on its way, which is when the spinner shows. */
 export function isBusy({ state, refreshing }: StatusSnapshot) {
     return refreshing || state === "checking" || state === "waking";
@@ -114,18 +132,27 @@ export function isBusy({ state, refreshing }: StatusSnapshot) {
 /** Every headline and sentence, so the widget can hold room for the longest and never change size. */
 export const ALL_HEADLINES = Object.values(HEADLINES);
 
-export const ALL_EXPLANATIONS = (["ready", "checking", "slow", "down", "unreachable"] as const).map((state) =>
-    explainStatus({
-        state,
-        refreshing: false,
-        exhausted: false,
-        report:
-            state === "down"
-                ? {
-                      status: "unavailable",
-                      checkedAt: "",
-                      parts: { site: "ready", api: "ready", database: "down", storage: "not-checked" },
-                  }
-                : null,
-    })
-);
+const explanationsFor = (kind: StatusKind) =>
+    (["ready", "checking", "slow", "down", "unreachable"] as const).map((state) =>
+        explainStatus(
+            {
+                state,
+                refreshing: false,
+                exhausted: false,
+                report:
+                    state === "down"
+                        ? {
+                              status: "unavailable",
+                              checkedAt: "",
+                              parts: { site: "ready", api: "ready", database: "down", storage: "not-checked" },
+                          }
+                        : null,
+            },
+            kind
+        )
+    );
+
+export const ALL_EXPLANATIONS: Record<StatusKind, readonly string[]> = {
+    readiness: explanationsFor("readiness"),
+    static: [...new Set(explanationsFor("static"))],
+};

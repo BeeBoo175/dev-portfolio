@@ -1,11 +1,12 @@
 import { useProjectStatus } from "../hooks/useProjectStatus";
 import { describeStatus, isBusy } from "../utils/statusModel";
 import { StatusMark } from "./StatusMark";
+import type { StatusKind } from "../types";
 import "./Status.css";
 
 /** A mark and a few words for a project's demo. Plain text, so it can sit inside the project's own link. */
-export function StatusBadge({ url }: { url: string }) {
-    const snapshot = useProjectStatus(url);
+export function StatusBadge({ url, kind }: { url: string; kind?: StatusKind }) {
+    const snapshot = useProjectStatus(url, kind);
     const text = describeStatus(snapshot);
 
     return (

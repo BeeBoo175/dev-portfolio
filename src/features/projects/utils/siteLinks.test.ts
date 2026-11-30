@@ -39,6 +39,14 @@ describe("siteLinks", () => {
         ]);
     });
 
+    it("names both repositories when the site has its own", () => {
+        const project = { repoUrl: "https://github.com/me/bot", siteRepoUrl: "https://github.com/me/bot-site" };
+        expect(projectLinks(project)).toEqual([
+            { label: "Model on GitHub", href: "https://github.com/me/bot" },
+            { label: "Site on GitHub", href: "https://github.com/me/bot-site" },
+        ]);
+    });
+
     it("shows nothing for a project with no site and no public source", () => {
         expect(projectLinks({ links: LINKS })).toEqual([]);
     });

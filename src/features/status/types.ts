@@ -7,6 +7,9 @@ export interface ReadinessParts {
     storage: PartState;
 }
 
+/** A demo that reports on its own parts, or a static site that is up when its page loads. */
+export type StatusKind = "readiness" | "static";
+
 /** The report a project's readiness address returns. */
 export interface ReadinessReport {
     status: "ready" | "waking" | "unavailable";
